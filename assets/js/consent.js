@@ -1,7 +1,8 @@
 /* Clínica Vértice · aviso de cookies + Google Analytics 4 (LGPD)
    O GA4 só carrega depois que a pessoa clica em "Aceitar". Recusou: nada é coletado.
    A escolha fica salva no navegador (localStorage "vertice-cookies": "sim" | "nao").
-   Eventos enviados (sem nenhum dado pessoal): clique_whatsapp e clique_telefone, com o local do botão. */
+   Eventos enviados (sem nenhum dado pessoal): clique_whatsapp e clique_telefone, com o local do botão,
+   e clique_links (qual botão da página /links/ foi tocado). */
 (function () {
   var ID = document.currentScript && document.currentScript.getAttribute('data-ga');
   if (!ID) return;
@@ -22,6 +23,7 @@
   }
 
   function where(a) {
+    if (a.closest('.lk')) return 'pagina_links';
     if (a.closest('.wa-float')) return 'botao_flutuante';
     if (a.closest('.site-header')) return 'cabecalho';
     if (a.closest('.hero')) return 'topo_pagina';
@@ -36,6 +38,8 @@
     var h = a.getAttribute('href');
     var name = h.indexOf('wa.me/') > -1 ? 'clique_whatsapp' : (h.indexOf('tel:') === 0 ? 'clique_telefone' : null);
     if (name) gtag('event', name, { local: where(a), pagina: location.pathname });
+    var lk = a.getAttribute('data-lk');
+    if (lk) gtag('event', 'clique_links', { destino: lk });
   }, true);
 
   function banner() {
